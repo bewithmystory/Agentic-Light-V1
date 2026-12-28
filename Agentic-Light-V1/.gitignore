@@ -5,3 +5,7 @@ __pycache__/
 *.bak
 *.log
 .env*
+build/
+dist/
+release/
+*.spec

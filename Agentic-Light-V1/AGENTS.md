@@ -5,3 +5,5 @@ After setup use install.py status and test in the same folder. Ask the owner to 
 - Claude Code prompt: "Review and install Agentic Light V1 with install.py. Do not flash anything or grant permissions. Pause for confirmations and check Claude Code hooks after restart."
 - Copilot prompt: "Review and install Agentic Light V1 with install.py on this computer, then verify Copilot local user hooks. Pause for confirmations; don't alter security or flash boards."
 - Other terminal agent prompt: "Review this project and run the OS-appropriate install command with my approvals. If you lack compatible local lifecycle hooks, use only the documented generic event adapter when authorized."
+
+Native release: for a user wanting no terminal/Python, follow docs/NATIVE_INSTALLERS.md to build native Setup EXE / DMG on GitHub runners. Do not claim binaries exist until successful builds; no publishing or signing on behalf of owner. The packaged application previews settings and USB choice in GUI.

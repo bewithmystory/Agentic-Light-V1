@@ -1,0 +1,68 @@
+name: Build Agentic Light installers
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+      - name: Install build dependencies
+        run: python -m pip install -r packaging/build-requirements.txt
+      - name: Verify source
+        run: |
+          python -c "import tkinter, serial; print(tkinter.TkVersion)"
+          python -m py_compile app.py native_core.py native_runtime.py
+          python tests/test_native.py
+      - name: Bundle runtime and GUI
+        shell: pwsh
+        run: |
+          python -m PyInstaller --clean --noconfirm --onedir --console --name AgenticLightRuntime --collect-submodules serial native_runtime.py
+          python -m PyInstaller --clean --noconfirm --onedir --windowed --name AgenticLight --collect-submodules serial app.py
+          & '.\dist\AgenticLightRuntime\AgenticLightRuntime.exe' status
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build per-user Setup EXE
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup --no-progress -y; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          & $iscc 'packaging/windows/setup.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash release/*.exe -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Agentic-Light-Windows-x64
+          path: release/*.exe
+          if-no-files-found: error
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        run: python -m pip install -r packaging/build-requirements.txt
+      - name: Verify source
+        run: |
+          python -c "import tkinter, serial; print(tkinter.TkVersion)"
+          python -m py_compile app.py native_core.py native_runtime.py
+          python tests/test_native.py
+      - name: Build native disk image
+        run: bash packaging/macos/build_dmg.sh
+      - name: Record checksum
+        run: shasum -a 256 release/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Agentic-Light-${{ matrix.os }}
+          path: release/*.dmg
+          if-no-files-found: error
