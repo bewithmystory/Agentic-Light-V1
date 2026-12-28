@@ -29,11 +29,15 @@ with tempfile.TemporaryDirectory(prefix='Agentic native test ') as tmp:
             else:
                 entry=doc['hooks'][event][-1]['hooks'][0]
                 command=entry.get('commandWindows') if os.name=='nt' and agent=='codex' else entry['command']
-            if os.name=='nt':
-                argv=['bash','-c',command] if agent=='claude' else ['pwsh','-NoProfile','-Command',command]
+            if agent=='claude':
+                assert 'args' in entry, 'Claude hook must use direct exec'
+                argv=[entry['command'],*entry['args']]
+            elif os.name=='nt':
+                argv=['pwsh','-NoProfile','-NonInteractive','-Command',command]
             else:argv=['sh','-c',command]
-            out=subprocess.check_output(argv,input=json.dumps(payload),text=True)
-            assert json.loads(out)=={}
+            result=subprocess.run(argv,input=json.dumps(payload),text=True,capture_output=True)
+            assert result.returncode==0, (agent,event,result.returncode,result.stderr)
+            assert json.loads(result.stdout)=={}
         for ag,ev,sess,expected in [('codex','UserPromptSubmit','A','Y'),('claude','UserPromptSubmit','B','Y'),('codex','Stop','A','Y'),('copilot','userPromptSubmitted','C','Y'),('copilot','errorOccurred','C','R'),('copilot','agentStop','C','Y'),('claude','PermissionRequest','B','B'),('claude','Stop','B','G'),('codex','SessionEnd','A','G'),('claude','SessionEnd','B','G'),('copilot','sessionEnd','C','O')]:
             send_event(ag,ev,{'session_id':sess,'prompt':'DO-NOT-LEAK'})
             state=n.status();assert state['light']==expected,state
@@ -45,7 +49,11 @@ with tempfile.TemporaryDirectory(prefix='Agentic native test ') as tmp:
         try:n.plan(['codex'])
         except ValueError:pass
         else:raise AssertionError('Duplicate install not rejected')
-    finally:n.remove()
+    finally:
+        # Explicit stop joins the process so Windows releases daemon.log before
+        # TemporaryDirectory cleanup, even after a failed event assertion.
+        try:n.stop()
+        finally:n.remove()
     assert n.status()['device']=='stopped'
     assert json.loads(targets['codex'].read_text())==before
     assert json.loads(targets['claude'].read_text())==before

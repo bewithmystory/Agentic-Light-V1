@@ -3,6 +3,7 @@ import json, os, pathlib, sys, subprocess, socket, secrets, time, shutil, shlex
 import bridge, hooks
 from install import read, write, modify, agent_targets
 P=pathlib.Path
+_child=None
 def data_dir():
     if sys.platform=='win32':return P(os.environ['LOCALAPPDATA'])/'Agentic Light V1'/'data'
     if sys.platform=='darwin':return P.home()/'Library'/'Application Support'/'Agentic Light V1'
@@ -33,9 +34,11 @@ def template(agent,args=None):
     if agent=='copilot':
         return {'version':1,'hooks':{e:[{'type':'command','bash':base+' hook '+agent+' '+e,'powershell':ps+' hook '+agent+' '+e,'timeoutSec':3}] for e in events}}
     def entry(e):
-        row={'type':'command','command':base+' hook '+agent+' '+e,'timeout':3}
-        if agent=='codex':row['commandWindows']=ps+' hook '+agent+' '+e
-        return row
+        # Claude supports direct exec via command + args. Avoid WSL/Git Bash path
+        # confusion on Windows and preserve stdin exactly through the subprocess.
+        if agent=='claude':
+            return {'type':'command','command':seq[0],'args':seq[1:]+['hook',agent,e],'timeout':3}
+        return {'type':'command','command':base+' hook '+agent+' '+e,'commandWindows':ps+' hook '+agent+' '+e,'timeout':3}
     return {'hooks':{e:[{'hooks':[entry(e)]}] for e in events}}
 def old_install_conflict(obj,tpl):
     # Known old Agentic Light hook entry markers, not generic unrelated hooks.
@@ -98,12 +101,16 @@ def status():
     try:return hooks.request('/status')
     except Exception:return {'state':'idle','light':'O','device':'stopped','sessions':[]}
 def start(args=None):
+    global _child
     cfg=read(CONFIG)
     if not cfg:raise ValueError('Configure integrations first')
     if status()['device']!='stopped':return status()
+    if _child is not None:
+        _child.wait(timeout=8);_child=None
     flags=(subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW) if os.name=='nt' else 0
     with (DATA/'daemon.log').open('a') as log:
         proc=subprocess.Popen((args or runtime_args())+['daemon'],stdin=subprocess.DEVNULL,stdout=log,stderr=log,creationflags=flags,start_new_session=os.name!='nt')
+    _child=proc
     for _ in range(100):
         result=status()
         if result['device'] not in ('stopped','connecting'):return result
@@ -111,13 +118,18 @@ def start(args=None):
         time.sleep(.1)
     raise ValueError('Runtime start timed out. Check device and daemon log.')
 def stop():
-    if status()['device']=='stopped':return
-    try:hooks.request('/stop',{})
-    except Exception:pass
-    for _ in range(50):
-        if status()['device']=='stopped':return
-        time.sleep(.1)
-    raise ValueError('Service did not stop; retry before changing installation.')
+    global _child
+    if status()['device']!='stopped':
+        try:hooks.request('/stop',{})
+        except Exception:pass
+        for _ in range(80):
+            if status()['device']=='stopped':break
+            time.sleep(.1)
+        else:raise ValueError('Service did not stop; retry before changing installation.')
+    if _child is not None:
+        # HTTP shutdown can finish before Windows releases the inherited log handle.
+        # Wait for the actual owned process, never kill an arbitrary PID.
+        _child.wait(timeout=8);_child=None
 def remove():
     if not MANIFEST.exists():
         if CONFIG.exists():raise ValueError('Missing hook journal. Review settings manually.')
