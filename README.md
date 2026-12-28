@@ -8,22 +8,27 @@ Repository: [Agentic Light V1 on GitHub](https://github.com/bewithmystory/Agenti
 
 ## Download and install
 
-**No terminal, Git, separate Python or coding assistant required for the native setup.**
+**One installer. No terminal, Git, separate Python installation or coding assistant required for native setup.**
 
-| Platform | Installer preview |
+| Platform | Direct download (v1.0.0-preview.1) |
 | --- | --- |
-| Windows 64-bit | **[Download for Windows](https://github.com/bewithmystory/Agentic-Light-V1/actions/runs/52257575392/artifacts/18033254276)** |
-| Mac Apple Silicon (M1/M2/M3 and newer) | **[Download for Mac ARM64](https://github.com/bewithmystory/Agentic-Light-V1/actions/runs/52253699332/artifacts/18033815674)** |
-| Mac Intel | **[Download for Mac Intel](https://github.com/bewithmystory/Agentic-Light-V1/actions/runs/52257575392/artifacts/18034352072)** |
+| Windows 64-bit | **[Download Windows Setup EXE](https://github.com/bewithmystory/Agentic-Light-V1/releases/download/v1.0.0-preview.1/Agentic-Light-V1-Windows-x64-Setup.exe)** |
+| Mac Apple Silicon (M1/M2/M3 and newer) | **[Download Mac ARM64 DMG](https://github.com/bewithmystory/Agentic-Light-V1/releases/download/v1.0.0-preview.1/Agentic-Light-V1-macOS-arm64.dmg)** |
+| Mac Intel | **[Download Mac Intel DMG](https://github.com/bewithmystory/Agentic-Light-V1/releases/download/v1.0.0-preview.1/Agentic-Light-V1-macOS-x86_64.dmg)** |
 
-The links above are temporary GitHub build artifacts and require GitHub sign-in. Permanent downloads will be available on the [Releases page](https://github.com/bewithmystory/Agentic-Light-V1/releases) after publication of the installer preview. Windows and Intel Mac builds succeeded on the corrected source; the Apple Silicon link is from the earlier successful Mac build. Live device testing remains pending. Windows signing and Mac Developer ID notarization are not complete; do not disable OS protections.
+These are public, versioned [GitHub Release downloads](https://github.com/bewithmystory/Agentic-Light-V1/releases/tag/v1.0.0-preview.1); a GitHub account is not needed. All three platform builds passed CI. This is a **pre-release**: physical Nano and end-to-end local client tests remain pending. Windows is unsigned and macOS is not Developer ID notarized; do not disable OS protections. [SHA256 checksums](https://github.com/bewithmystory/Agentic-Light-V1/releases/download/v1.0.0-preview.1/SHA256SUMS.txt).
 
-1. Download the correct installer ZIP and extract it.
-2. On Windows, open the Setup EXE. On Mac, mount the DMG and move the app into your personal Applications folder.
-3. Connect only your dedicated, pre-flashed Arduino Nano; select supported agents and the actual USB port, then review and approve the proposed changes.
-4. Test LEDs in the app and restart each local coding client.
+### First-time setup
 
-Read the [Native installer guide](docs/NATIVE_INSTALLERS.md) for setup details. The installer never flashes the board. Source installation below is for developers and users who prefer a terminal.
+1. Download the correct installer. On Windows, open the Setup EXE and follow the setup. On Mac, mount the DMG and move the app into your personal Applications folder. Open Agentic Light.
+2. Have the supported local AI client already installed. Connect only your dedicated, pre-flashed classic Arduino Nano using a USB data cable; disconnect other boards.
+3. Select your agent(s), click **Refresh ports**, then select the actual Nano port. Leave **Simulate only** unchecked for real hardware and confirm the dedicated pre-flashed Nano.
+4. Click **Review selected hooks**, review the proposed changes, then **Configure & Start**. This creates the configuration, installs the approved hooks and starts the bundled local bridge. No separate Python installation is needed.
+5. Once configuration succeeds, use **Test LEDs**, then restart the selected AI client and review only the expected Agentic Light hook commands. Try a harmless prompt and observe the physical LED.
+
+**Already installed an older NanoLight or Agentic Light?** A hook collision is a protection, not a reason to overwrite settings. Stop the old bridge and remove only the old indicator's hooks using its original uninstall method or carefully reviewed, backed-up cleanup. Preserve unrelated agent settings. If Test LEDs reports missing config.json, complete Configure & Start first; do not create the file manually.
+
+Read the [Native installer guide](docs/NATIVE_INSTALLERS.md) for setup details. The installer never flashes the board. [Install using any coding assistant](#3-install-using-any-coding-assistant) is also available as a source-installation option for developers.
 
 ## 1. What works in V1
 
