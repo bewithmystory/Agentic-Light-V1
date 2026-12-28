@@ -6,6 +6,9 @@ Repository: [Agentic Light V1 on GitHub](https://github.com/bewithmystory/Agenti
 
 [Installation guide (PDF)](Agentic_Light_V1_Installation_Guide.pdf) · [Hardware guide](docs/HARDWARE.md) · [Testing notes](docs/TESTING.md)
 
+## Native desktop setup (new release track)
+For an ordinary user, the native installer path is intended to need **no terminal, Git, separate Python or coding assistant**: Windows Setup EXE or macOS disk image with control panel and bundled runtime. The source includes the native build workflow; native binaries are not yet built or verified here. Use [Native installer / GitHub Actions guide](docs/NATIVE_INSTALLERS.md) to build them and read the safety and unsigned-distribution notes. The terminal-based installation instructions below remain available for developers/prototype users.
+
 ## 1. What works in V1
 
 | Client | Integration |
