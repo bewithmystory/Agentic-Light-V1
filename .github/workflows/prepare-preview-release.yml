@@ -1,0 +1,36 @@
+name: Prepare public installer preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_RUN: '52257575392'
+      BUILD_SHA: '053555e756118ee8dcc7254d8b79c0dd873d49e7'
+      RELEASE_TAG: 'v1.0.0-preview.1'
+    steps:
+      - name: Confirm successful source build
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --json conclusion --jq .conclusion)" = success
+          test "$(gh run view "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$BUILD_SHA"
+      - name: Download the three verified build artifacts
+        run: |
+          set -euo pipefail
+          mkdir assets
+          gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name Agentic-Light-Windows-x64 --dir assets
+          gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name Agentic-Light-macos-15 --dir assets
+          gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name Agentic-Light-macos-15-intel --dir assets
+          cd assets
+          test -s Agentic-Light-V1-Windows-x64-Setup.exe
+          test -s Agentic-Light-V1-macOS-arm64.dmg
+          test -s Agentic-Light-V1-macOS-x86_64.dmg
+          sha256sum *.exe *.dmg > SHA256SUMS.txt
+      - name: Stage draft preview release
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" assets/*.exe assets/*.dmg assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$BUILD_SHA" --draft --prerelease --title "Agentic Light V1 - Installer Preview" --notes 'Native Windows x64 and macOS Apple Silicon/Intel builds. Source and CI checks passed. Physical Nano and end-to-end local client tests remain pending. Windows unsigned and macOS not Developer ID notarized; do not disable OS protections. Classic pre-flashed Arduino Nano only; firmware is never flashed by this installer. Check SHA256SUMS.txt.'
