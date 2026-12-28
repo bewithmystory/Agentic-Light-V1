@@ -6,8 +6,24 @@ Repository: [Agentic Light V1 on GitHub](https://github.com/bewithmystory/Agenti
 
 [Installation guide (PDF)](Agentic_Light_V1_Installation_Guide.pdf) · [Hardware guide](docs/HARDWARE.md) · [Testing notes](docs/TESTING.md)
 
-## Native desktop setup (new release track)
-For an ordinary user, the native installer path is intended to need **no terminal, Git, separate Python or coding assistant**: Windows Setup EXE or macOS disk image with control panel and bundled runtime. The source includes the native build workflow; native binaries are not yet built or verified here. Use [Native installer / GitHub Actions guide](docs/NATIVE_INSTALLERS.md) to build them and read the safety and unsigned-distribution notes. The terminal-based installation instructions below remain available for developers/prototype users.
+## Download and install
+
+**No terminal, Git, separate Python or coding assistant required for the native setup.**
+
+| Platform | Installer preview |
+| --- | --- |
+| Windows 64-bit | **[Download for Windows](https://github.com/bewithmystory/Agentic-Light-V1/actions/runs/52257575392/artifacts/18033254276)** |
+| Mac Apple Silicon (M1/M2/M3 and newer) | **[Download for Mac ARM64](https://github.com/bewithmystory/Agentic-Light-V1/actions/runs/52253699332/artifacts/18033815674)** |
+| Mac Intel | **[Download for Mac Intel](https://github.com/bewithmystory/Agentic-Light-V1/actions/runs/52257575392/artifacts/18034352072)** |
+
+The links above are temporary GitHub build artifacts and require GitHub sign-in. Permanent downloads will be available on the [Releases page](https://github.com/bewithmystory/Agentic-Light-V1/releases) after publication of the installer preview. Windows and Intel Mac builds succeeded on the corrected source; the Apple Silicon link is from the earlier successful Mac build. Live device testing remains pending. Windows signing and Mac Developer ID notarization are not complete; do not disable OS protections.
+
+1. Download the correct installer ZIP and extract it.
+2. On Windows, open the Setup EXE. On Mac, mount the DMG and move the app into your personal Applications folder.
+3. Connect only your dedicated, pre-flashed Arduino Nano; select supported agents and the actual USB port, then review and approve the proposed changes.
+4. Test LEDs in the app and restart each local coding client.
+
+Read the [Native installer guide](docs/NATIVE_INSTALLERS.md) for setup details. The installer never flashes the board. Source installation below is for developers and users who prefer a terminal.
 
 ## 1. What works in V1
 
@@ -41,7 +57,7 @@ Codex / Claude Code / Copilot
 | Red | Reported failure |
 | Off | No active reported state |
 
-## 2. Before installation
+## 2. Before source installation (developer option)
 
 - Git and Python **3.10 or later**, including pip and venv.
 - The local coding client you want to monitor.
